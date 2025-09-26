@@ -53,8 +53,10 @@ export class SecurityCodeActionProvider implements vscode.CodeActionProvider {
         result: SemgrepResult,
         fixSuggestion: string
     ): vscode.CodeAction | null {
+        // Create user-friendly titles for different security issues
+        const fixTitle = this.getFixTitle(result.check_id);
         const action = new vscode.CodeAction(
-            `🔧 Fix: ${result.check_id}`,
+            fixTitle,
             vscode.CodeActionKind.QuickFix
         );
         
@@ -69,10 +71,13 @@ export class SecurityCodeActionProvider implements vscode.CodeActionProvider {
             
             // Special handling for different types of fixes
             switch (result.check_id) {
-                case 'hardcoded-secret':
+                case 'hardcoded-api-key-simple':
+                case 'hardcoded-password-simple':
+                case 'hardcoded-jwt-secret':
                     this.applySecretFix(edit, document, range, fixSuggestion);
                     break;
                 case 'missing-authorization':
+                case 'admin-route-no-auth':
                     this.applyAuthFix(edit, document, range, fixSuggestion);
                     break;
                 case 'outdated-dependency':
@@ -149,6 +154,23 @@ export class SecurityCodeActionProvider implements vscode.CodeActionProvider {
         edit.insert(document.uri, range.start, comment);
     }
     
+    private getFixTitle(checkId: string): string {
+        switch (checkId) {
+            case 'hardcoded-api-key-simple':
+                return '🔧 Fix: Replace hardcoded API key with environment variable';
+            case 'hardcoded-password-simple':
+                return '🔧 Fix: Replace hardcoded password with environment variable';
+            case 'hardcoded-jwt-secret':
+                return '🔧 Fix: Replace hardcoded JWT secret with environment variable';
+            case 'missing-authorization':
+                return '🔧 Fix: Add authorization middleware';
+            case 'admin-route-no-auth':
+                return '🔧 Fix: Add admin authorization check';
+            default:
+                return `🔧 Fix: ${checkId}`;
+        }
+    }
+
     private createInfoAction(result: SemgrepResult): vscode.CodeAction {
         const action = new vscode.CodeAction(
             `ℹ️ Learn more about: ${result.check_id}`,

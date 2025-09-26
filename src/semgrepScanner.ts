@@ -173,14 +173,19 @@ export class SemgrepScanner {
         
         // Generate custom fixes based on check_id
         switch (result.check_id) {
-            case 'hardcoded-secret':
-                return this.generateSecretFix(result);
+            case 'hardcoded-api-key-simple':
+                return 'process.env.API_KEY';
+            case 'hardcoded-password-simple':
+                return 'process.env.DB_PASSWORD';
+            case 'hardcoded-jwt-secret':
+                return 'process.env.JWT_SECRET';
             case 'missing-authorization':
+            case 'admin-route-no-auth':
                 return this.generateAuthFix(result);
             case 'outdated-dependency':
                 return this.generateDependencyFix(result);
             default:
-                return null;
+                return this.generateSecretFix(result);
         }
     }
     
