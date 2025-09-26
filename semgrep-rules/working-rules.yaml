@@ -1,0 +1,65 @@
+rules:
+  # Hardcoded secrets detection
+  - id: hardcoded-api-key-simple
+    pattern: |
+      const API_KEY = "..."
+    message: "Hardcoded API key detected. Use environment variables instead."
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    
+  - id: hardcoded-password-simple
+    pattern: |
+      const DB_PASSWORD = "..."
+    message: "Hardcoded database password detected. Use environment variables instead."
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    
+  - id: hardcoded-jwt-secret
+    pattern: |
+      const JWT_SECRET = "..."
+    message: "Hardcoded JWT secret detected. Use environment variables instead."
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+
+  # Missing authorization detection
+  - id: missing-authorization
+    pattern-either:
+      - pattern: |
+          app.get($PATH, ($REQ, $RES) => { ... })
+      - pattern: |
+          app.post($PATH, ($REQ, $RES) => { ... })
+      - pattern: |
+          app.put($PATH, ($REQ, $RES) => { ... })
+      - pattern: |
+          app.delete($PATH, ($REQ, $RES) => { ... })
+    message: "Route endpoint missing authorization middleware"
+    languages:
+      - javascript
+      - typescript
+    severity: WARNING
+    metadata:
+      category: security
+      subcategory: authorization
+      cwe: "CWE-862: Missing Authorization"
+
+  - id: admin-route-no-auth
+    pattern-either:
+      - pattern: |
+          app.delete('/admin/...', ...)
+      - pattern: |
+          app.delete("/admin/...", ...)
+      - pattern: |
+          app.post('/admin/...', ...)
+      - pattern: |
+          app.post("/admin/...", ...)
+    message: "Admin route without explicit authorization check"
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR

@@ -1,0 +1,56 @@
+rules:
+  - id: sql-injection-risk
+    pattern-either:
+      - pattern: |
+          $DB.query($QUERY + $INPUT)
+      - pattern: |
+          $DB.execute($QUERY + $INPUT)
+      - pattern: |
+          const $VAR = "..." + $INPUT + "..."
+      - pattern: |
+          let $VAR = "..." + $INPUT + "..."
+      - pattern: |
+          var $VAR = "..." + $INPUT + "..."
+    message: "Potential SQL injection vulnerability. Use parameterized queries."
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    metadata:
+      category: security
+      subcategory: injection
+      cwe: "CWE-89: SQL Injection"
+
+  - id: xss-risk
+    pattern-either:
+      - pattern: |
+          $ELEM.innerHTML = $INPUT
+      - pattern: |
+          document.write($INPUT)
+      - pattern: |
+          $ELEM.outerHTML = $INPUT
+    message: "Potential XSS vulnerability. Sanitize user input."
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    metadata:
+      category: security
+      subcategory: xss
+      cwe: "CWE-79: Cross-site Scripting"
+
+  - id: command-injection
+    pattern-either:
+      - pattern: |
+          exec($CMD)
+      - pattern: |
+          system($CMD)
+    message: "Potential command injection vulnerability"
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    metadata:
+      category: security
+      subcategory: injection
+      cwe: "CWE-78: Command Injection"

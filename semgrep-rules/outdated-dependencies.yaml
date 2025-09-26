@@ -1,0 +1,36 @@
+rules:
+  - id: outdated-express
+    pattern: |
+      "express": "$VERSION"
+    message: "Express.js version may be outdated - check for security vulnerabilities"
+    paths:
+      include:
+        - "package.json"
+    languages:
+      - json
+    severity: INFO
+    metadata:
+      category: security
+      subcategory: outdated-dependencies
+
+  - id: outdated-lodash
+    pattern: |
+      "lodash": "$VERSION"
+    message: "Lodash version may be outdated - check for security vulnerabilities"
+    paths:
+      include:
+        - "package.json"
+    languages:
+      - json
+    severity: INFO
+
+  - id: outdated-moment
+    pattern: |
+      "moment": "$VERSION"
+    message: "Moment.js is deprecated and should be replaced with date-fns or dayjs"
+    paths:
+      include:
+        - "package.json"
+    languages:
+      - json
+    severity: INFO

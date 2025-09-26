@@ -1,0 +1,82 @@
+{
+  "name": "securecode-assistant",
+  "displayName": "SecureCode Assistant",
+  "description": "VS Code extension that scans code for security issues using Semgrep and suggests fixes",
+  "version": "1.0.0",
+  "publisher": "securecode",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "security",
+    "semgrep",
+    "code-analysis",
+    "vulnerability",
+    "scanner"
+  ],
+  "activationEvents": [
+    "onLanguage:javascript",
+    "onLanguage:typescript",
+    "onLanguage:python",
+    "onLanguage:java",
+    "onCommand:securecode.scanCurrentFile"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "securecode.scanCurrentFile",
+        "title": "SecureCode: Scan Current File"
+      },
+      {
+        "command": "securecode.scanWorkspace",
+        "title": "SecureCode: Scan Workspace"
+      }
+    ],
+    "configuration": {
+      "title": "SecureCode Assistant",
+      "properties": {
+        "securecode.semgrepPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to Semgrep executable (leave empty for auto-detection)"
+        },
+        "securecode.enablePromptEnrichment": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable automatic prompt enrichment with security hints"
+        },
+        "securecode.autoScanOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically scan files on save"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "build": "npm run compile",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js",
+    "package": "npx @vscode/vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^16.18.0",
+    "@types/vscode": "^1.74.0",
+    "@typescript-eslint/eslint-plugin": "^5.45.0",
+    "@typescript-eslint/parser": "^5.45.0",
+    "@vscode/test-electron": "^2.2.0",
+    "@vscode/vsce": "^3.6.1",
+    "eslint": "^8.28.0",
+    "typescript": "^4.9.4",
+    "vsce": "^2.15.0"
+  }
+}
