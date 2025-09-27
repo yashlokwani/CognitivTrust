@@ -23,41 +23,88 @@ export class SecurityCodeActionProvider implements vscode.CodeActionProvider {
         context: vscode.CodeActionContext,
         token: vscode.CancellationToken
     ): Promise<vscode.CodeAction[]> {
+        console.log('provideCodeActions called');
+        console.log('Context diagnostics:', context.diagnostics.length);
+        
         const codeActions: vscode.CodeAction[] = [];
+        
+        try {
         
         // Get diagnostics for this range
         const relevantDiagnostics = context.diagnostics.filter(diagnostic => 
             diagnostic.source === 'SecureCode'
         );
         
+        console.log('Relevant SecureCode diagnostics:', relevantDiagnostics.length);
+        
         for (const diagnostic of relevantDiagnostics) {
-            const semgrepResult = (diagnostic as any).semgrepResult as SemgrepResult;
-            if (!semgrepResult) {
-                continue;
-            }
-            
-            // Create fix action if we have a suggestion
-            const fixSuggestion = this.scanner.getFixSuggestion(semgrepResult);
-            if (fixSuggestion) {
-                const fixAction = this.createFixAction(document, diagnostic, semgrepResult, fixSuggestion);
-                if (fixAction) {
-                    codeActions.push(fixAction);
+            try {
+                const semgrepResult = (diagnostic as any).semgrepResult as SemgrepResult;
+                console.log('Processing diagnostic:', diagnostic.message, 'SemgrepResult:', !!semgrepResult);
+                
+                if (!semgrepResult) {
+                    console.log('No semgrepResult found, skipping diagnostic');
+                    continue;
                 }
-            }
-            
-            // Create AI refactoring action if available
-            const config = vscode.workspace.getConfiguration('securecode');
-            if (config.get('enableAiRefactoring')) {
-                const aiAction = this.createAiRefactorAction(document, diagnostic, semgrepResult);
-                if (aiAction) {
-                    codeActions.push(aiAction);
+                
+                // Create fix action if we have a suggestion
+                try {
+                    const fixSuggestion = this.scanner.getFixSuggestion(semgrepResult);
+                    console.log('Fix suggestion for', semgrepResult.check_id, ':', !!fixSuggestion);
+                    if (fixSuggestion) {
+                        const fixAction = this.createFixAction(document, diagnostic, semgrepResult, fixSuggestion);
+                        if (fixAction) {
+                            console.log('Adding fix action for:', semgrepResult.check_id);
+                            codeActions.push(fixAction);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error creating fix action:', error);
                 }
+                
+                // Create AI refactoring action if available
+                try {
+                    const config = vscode.workspace.getConfiguration('securecode');
+                    const isAiEnabled = config.get('enableAiRefactoring');
+                    console.log('AI Refactoring enabled:', isAiEnabled);
+                    
+                    if (isAiEnabled) {
+                        const aiAction = this.createAiRefactorAction(document, diagnostic, semgrepResult);
+                        if (aiAction) {
+                            console.log('Adding AI refactor action for:', semgrepResult.check_id);
+                            codeActions.push(aiAction);
+                        } else {
+                            console.log('Failed to create AI refactor action');
+                        }
+                    } else {
+                        console.log('AI refactoring is disabled in settings');
+                    }
+                } catch (error) {
+                    console.error('Error creating AI refactor action:', error);
+                }
+                
+                // Always create an info action
+                try {
+                    const infoAction = this.createInfoAction(semgrepResult);
+                    codeActions.push(infoAction);
+                    console.log('Added info action for:', semgrepResult.check_id);
+                } catch (error) {
+                    console.error('Error creating info action:', error);
+                }
+                
+            } catch (error) {
+                console.error('Error processing diagnostic:', error);
             }
-            
-            // Always create an info action
-            const infoAction = this.createInfoAction(semgrepResult);
-            codeActions.push(infoAction);
         }
+        
+        } catch (error) {
+            console.error('Error in provideCodeActions:', error);
+        }
+        
+        console.log('Total code actions returned:', codeActions.length);
+        codeActions.forEach((action, index) => {
+            console.log(`Action ${index}:`, action.title, 'Kind:', action.kind?.value);
+        });
         
         return codeActions;
     }
@@ -191,6 +238,8 @@ export class SecurityCodeActionProvider implements vscode.CodeActionProvider {
         diagnostic: vscode.Diagnostic,
         result: SemgrepResult
     ): vscode.CodeAction | null {
+        console.log('Creating AI refactor action for:', result.check_id);
+        
         const action = new vscode.CodeAction(
             `🤖 AI Refactor: ${result.check_id}`,
             vscode.CodeActionKind.Refactor
@@ -203,6 +252,7 @@ export class SecurityCodeActionProvider implements vscode.CodeActionProvider {
             arguments: [document.uri, diagnostic.range, result]
         };
         
+        console.log('AI refactor action created successfully');
         return action;
     }
 

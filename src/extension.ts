@@ -14,7 +14,9 @@ let geminiRefactor: GeminiCodeRefactor;
 let metricsStorage: MetricsStorage;
 
 export function activate(context: vscode.ExtensionContext) {
-    console.log('SecureCode Assistant is now active!');
+    console.log('🎯 SecureCode Assistant is now active!');
+    console.log('📁 Extension context storageUri:', context.storageUri?.fsPath);
+    console.log('🔧 Workspace folders:', vscode.workspace.workspaceFolders?.map(f => f.uri.fsPath));
     
     // Initialize components
     scanner = new SemgrepScanner(context);
@@ -71,7 +73,11 @@ export function activate(context: vscode.ExtensionContext) {
         ['javascript', 'typescript', 'python', 'java'],
         codeActionProvider,
         {
-            providedCodeActionKinds: [vscode.CodeActionKind.QuickFix, vscode.CodeActionKind.Refactor]
+            providedCodeActionKinds: [
+                vscode.CodeActionKind.QuickFix, 
+                vscode.CodeActionKind.Refactor,
+                vscode.CodeActionKind.Empty
+            ]
         }
     );
     
@@ -87,9 +93,26 @@ export function activate(context: vscode.ExtensionContext) {
     
     // Auto-scan on save
     const onSaveDisposable = vscode.workspace.onDidSaveTextDocument(async (document) => {
+        console.log('📄 File saved:', document.fileName);
+        console.log('📋 File language:', document.languageId);
+        console.log('📏 File length:', document.getText().length, 'characters');
+        
         const config = vscode.workspace.getConfiguration('securecode');
-        if (config.get('autoScanOnSave')) {
+        const autoScanEnabled = config.get('autoScanOnSave');
+        console.log('🔧 Auto-scan setting:', autoScanEnabled);
+        
+        // Check if this is a supported file type
+        const supportedLanguages = ['javascript', 'typescript', 'python', 'java'];
+        const isSupported = supportedLanguages.includes(document.languageId);
+        console.log('✅ File type supported:', isSupported, `(${document.languageId})`);
+        
+        if (autoScanEnabled && isSupported) {
+            console.log('🚀 Starting auto-scan for:', document.fileName);
             await scanFile(document);
+        } else if (!autoScanEnabled) {
+            console.log('⏸️ Auto-scan disabled, skipping scan');
+        } else if (!isSupported) {
+            console.log('🚫 File type not supported for scanning:', document.languageId);
         }
     });
     

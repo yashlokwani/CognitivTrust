@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "publisher": "securecode",
   "engines": {
-    "vscode": "^1.74.0"
+    "vscode": "^1.75.0"
   },
   "categories": [
     "Linters",
@@ -18,14 +18,13 @@
     "vulnerability",
     "scanner"
   ],
+  "main": "./out/extension.js",
   "activationEvents": [
     "onLanguage:javascript",
     "onLanguage:typescript",
     "onLanguage:python",
-    "onLanguage:java",
-    "onCommand:securecode.scanCurrentFile"
+    "onLanguage:java"
   ],
-  "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
@@ -43,6 +42,10 @@
       {
         "command": "securecode.exportMetrics",
         "title": "SecureCode: Export Metrics"
+      },
+      {
+        "command": "securecode.aiRefactor",
+        "title": "SecureCode: AI Refactor Code"
       }
     ],
     "configuration": {

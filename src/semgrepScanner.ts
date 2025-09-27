@@ -167,42 +167,63 @@ export class SemgrepScanner {
      * Get fix suggestion for a specific issue
      */
     getFixSuggestion(result: SemgrepResult): string | null {
-        if (result.extra.fix?.fix) {
-            return result.extra.fix.fix;
+        try {
+            if (result.extra?.fix?.fix) {
+                return result.extra.fix.fix;
+            }
+        } catch (error) {
+            console.warn('Error accessing extra.fix.fix:', error);
         }
         
-        // Generate custom fixes based on check_id
-        switch (result.check_id) {
-            case 'hardcoded-api-key-simple':
-                return 'process.env.API_KEY';
-            case 'hardcoded-password-simple':
-                return 'process.env.DB_PASSWORD';
-            case 'hardcoded-jwt-secret':
-                return 'process.env.JWT_SECRET';
-            case 'missing-authorization':
-            case 'admin-route-no-auth':
-                return this.generateAuthFix(result);
-            case 'outdated-dependency':
-                return this.generateDependencyFix(result);
-            default:
-                return this.generateSecretFix(result);
+        try {
+            // Generate custom fixes based on check_id
+            switch (result.check_id) {
+                case 'hardcoded-api-key-simple':
+                    return 'process.env.API_KEY';
+                case 'hardcoded-password-simple':
+                    return 'process.env.DB_PASSWORD';
+                case 'hardcoded-jwt-secret':
+                    return 'process.env.JWT_SECRET';
+                case 'missing-authorization':
+                case 'admin-route-no-auth':
+                    return this.generateAuthFix(result);
+                case 'outdated-dependency':
+                    return this.generateDependencyFix(result);
+                default:
+                    return this.generateSecretFix(result);
+            }
+        } catch (error) {
+            console.error('Error generating fix suggestion:', error);
+            return 'process.env.SECRET_VALUE'; // Fallback suggestion
         }
     }
     
     private generateSecretFix(result: SemgrepResult): string {
         // Simple pattern-based fix for hardcoded secrets
-        const message = result.message.toLowerCase();
+        // Get message from result.extra.message if available, fallback to result.message
+        let message = result.message;
+        if (result.extra && result.extra.message) {
+            message = result.extra.message;
+        }
         
-        if (message.includes('api key') || message.includes('api_key')) {
+        // Ensure message exists before calling toLowerCase
+        if (!message) {
+            console.warn('No message found in Semgrep result:', result);
+            return 'process.env.SECRET_VALUE';
+        }
+        
+        const lowerMessage = message.toLowerCase();
+        
+        if (lowerMessage.includes('api key') || lowerMessage.includes('api_key')) {
             return 'process.env.API_KEY';
         }
-        if (message.includes('password')) {
+        if (lowerMessage.includes('password')) {
             return 'process.env.PASSWORD';
         }
-        if (message.includes('token')) {
+        if (lowerMessage.includes('token')) {
             return 'process.env.TOKEN';
         }
-        if (message.includes('secret')) {
+        if (lowerMessage.includes('secret')) {
             return 'process.env.SECRET';
         }
         
