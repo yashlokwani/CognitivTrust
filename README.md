@@ -1,374 +1,241 @@
 # SecureCode Assistant
 
-A powerful Visual Studio Code extension that enhances developer productivity by scanning code for security issues using Semgrep, providing intelligent prompt enrichment, and suggesting automated fixes.
+[![VS Code Extension](https://img.shields.io/badge/VS%20Code-Extension-blue.svg)](https://code.visualstudio.com/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-4.9.4-blue.svg)](https://www.typescriptlang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-## 🔒 Features
+A powerful VS Code extension that enhances developer productivity with intelligent security scanning, AI-powered code refactoring, and real-time prompt enrichment.
 
-- **Real-time Security Scanning**: Automatic code analysis using Semgrep rules
-- **Prompt Enrichment**: Intelligent security hints for developer comments and prompts
-- **Quick Fix Suggestions**: Automated security fixes with one-click application
-- **Comprehensive Rule Set**: Built-in rules for common security vulnerabilities
-- **Multi-language Support**: JavaScript, TypeScript, Python, and Java
-- **Auto-rescan**: Automatic re-scanning after applying fixes
+## 🚀 Features
 
-## 🚀 Quick Start
+### 🔍 **Automatic Security Scanning**
+- **Real-time detection** of security vulnerabilities using Semgrep
+- **Auto-scan on save** - automatically scans files when you press Ctrl+S
+- **Multi-language support** - JavaScript, TypeScript, Python, Java
+- **Custom security rules** for detecting hardcoded secrets, API keys, SQL injection, and more
+
+### 🤖 **AI-Powered Code Refactoring**
+- **Google Gemini integration** for intelligent security improvements
+- **Context-aware suggestions** based on detected security issues
+- **One-click fixes** with detailed explanations
+- **Free tier support** - uses Google's free Gemini API
+
+### 💡 **Intelligent Prompt Enrichment**
+- **Dynamic security context** - hover over any code to see security insights
+- **Smart detection** of credentials, database operations, user input, file operations
+- **Real-time guidance** for writing secure code
+- **Contextual advice** tailored to your specific code patterns
+
+### 📊 **Security Metrics & Analytics**
+- **Comprehensive dashboard** showing scan history and issue trends
+- **Export functionality** for security reports and compliance
+- **Issue tracking** across your entire workspace
+- **Performance metrics** for scan duration and success rates
+
+## 📦 Installation
 
 ### Prerequisites
+- VS Code 1.75.0 or higher
+- Node.js 16+ (for development)
+- Semgrep CLI (auto-installed if missing)
 
-1. **Install Semgrep**:
+### From Source
+1. Clone the repository:
    ```bash
-   # Using pip
-   pip install semgrep
-   
-   # Using homebrew (macOS)
-   brew install semgrep
-   
-   # Using conda
-   conda install -c conda-forge semgrep
+   git clone https://github.com/yashlokwani/CognitivTrust.git
+   cd CognitivTrust
    ```
 
-2. **Verify Installation**:
+2. Install dependencies:
    ```bash
-   semgrep --version
-   ```
-
-### Installation
-
-1. **Install the Extension**:
-   - Open VS Code
-   - Go to Extensions (Ctrl+Shift+X)
-   - Search for "SecureCode Assistant"
-   - Click Install
-
-2. **Manual Installation** (Development):
-   ```bash
-   # Clone the repository
-   git clone <repository-url>
-   cd securecode-assistant
-   
-   # Install dependencies
    npm install
-   
-   # Compile the extension
+   ```
+
+3. Compile the extension:
+   ```bash
    npm run compile
-   
-   # Package the extension
-   npm run package
    ```
 
-3. **Install from VSIX**:
-   - Open VS Code
-   - Press Ctrl+Shift+P
-   - Type "Extensions: Install from VSIX"
-   - Select the generated .vsix file
+4. Press `F5` to run the extension in a new Extension Development Host window
 
-## 📖 Usage
-
-### Command Palette
-
-Access SecureCode features through the Command Palette (Ctrl+Shift+P):
-
-- `SecureCode: Scan Current File` - Scan the active file
-- `SecureCode: Scan Workspace` - Scan all files in workspace
-
-### Automatic Scanning
-
-The extension automatically scans files when:
-- Files are saved (configurable)
-- JavaScript, TypeScript, Python, or Java files are opened
-
-### Prompt Enrichment
-
-1. **Write a comment with a prompt**:
-   ```javascript
-   // prompt: Create a login endpoint
-   ```
-
-2. **Hover over the comment** to see security-enhanced version:
-   ```
-   Original: Create a login endpoint
-   
-   Enhanced: Create a login endpoint
-   
-   Security considerations:
-   - Implement proper authentication and authorization
-   - Use secure session management  
-   - Implement rate limiting for API endpoints
-   ```
-
-3. **Supported prompt keywords**:
-   - `// prompt:` (JavaScript/TypeScript)
-   - `# prompt:` (Python)
-   - `/* prompt:` (Multi-line)
-   - `// TODO:` and `# TODO:`
-
-### Security Issue Detection
-
-The extension detects various security issues:
-
-#### 🔑 Hardcoded Secrets
-- API keys, passwords, tokens
-- Database credentials
-- JWT secrets
-
-#### 🛡️ Missing Authorization
-- Unprotected API endpoints
-- Admin routes without auth checks
-- Missing user authentication
-
-#### 📦 Outdated Dependencies
-- Vulnerable package versions
-- Deprecated libraries
-- Security advisories
-
-#### 💉 Injection Vulnerabilities
-- SQL injection risks
-- Command injection
-- Path traversal
-- XSS vulnerabilities
-
-### Quick Fixes
-
-1. **View Security Issues**:
-   - Issues appear as squiggly underlines
-   - Check the Problems panel (Ctrl+Shift+M)
-
-2. **Apply Quick Fixes**:
-   - Click on the lightbulb icon (💡)
-   - Select "🔧 Fix: [issue-type]"
-   - The fix is applied automatically
-
-3. **Learn More**:
-   - Click "ℹ️ Learn more about: [issue-type]"
-   - View detailed security guidance
-
-### Configuration
-
-Configure the extension in VS Code settings:
-
-```json
-{
-  "securecode.semgrepPath": "semgrep",
-  "securecode.enablePromptEnrichment": true,
-  "securecode.autoScanOnSave": true
-}
-```
-
-## 🛠️ Development
-
-### Setup Development Environment
-
-1. **Clone and Install**:
-   ```bash
-   git clone <repository-url>
-   cd securecode-assistant
-   npm install
-   ```
-
-2. **Open in VS Code**:
-   ```bash
-   code .
-   ```
-
-3. **Run Extension**:
-   - Press F5 to launch Extension Development Host
-   - Test the extension in the new VS Code window
-
-### Project Structure
-
-```
-securecode-assistant/
-├── src/
-│   ├── extension.ts              # Main extension entry point
-│   ├── semgrepScanner.ts         # Semgrep integration
-│   ├── promptEnrichment.ts       # Prompt enhancement logic
-│   ├── securityDiagnostics.ts    # VS Code diagnostics
-│   └── securityCodeActionProvider.ts # Quick fix provider
-├── semgrep-rules/
-│   ├── hardcoded-secrets.yaml    # Secret detection rules
-│   ├── missing-authorization.yaml # Auth check rules
-│   ├── outdated-dependencies.yaml # Dependency rules
-│   └── common-vulnerabilities.yaml # General security rules
-├── test-files/
-│   ├── insecure.js               # JavaScript test file
-│   ├── insecure.py               # Python test file
-│   ├── package.json              # Vulnerable dependencies
-│   └── requirements.txt          # Outdated Python packages
-├── package.json                  # Extension manifest
-├── tsconfig.json                 # TypeScript config
-└── README.md                     # This file
-```
-
-### Building and Packaging
-
+### Package Installation
 ```bash
-# Compile TypeScript
-npm run compile
-
-# Build for production
-npm run build
-
-# Package extension
 npm run package
-
-# Run tests
-npm test
+code --install-extension securecode-assistant-1.0.0.vsix
 ```
-
-## 🔧 Demo Workflow
-
-### Step 1: Open Test Files
-
-1. Open `test-files/insecure.js` in VS Code
-2. The extension will automatically scan and highlight security issues
-
-### Step 2: View Security Issues
-
-1. Check the Problems panel (Ctrl+Shift+M)
-2. See various security warnings and errors
-3. Click on issues to navigate to problem locations
-
-### Step 3: Prompt Enrichment
-
-1. Find the comment: `// prompt: Create a user authentication system`
-2. Hover over it to see the enhanced version with security hints
-3. Notice how context-aware security considerations are added
-
-### Step 4: Apply Quick Fixes
-
-1. **Fix Hardcoded Secret**:
-   - Click on the hardcoded API key line
-   - Click the lightbulb icon (💡)
-   - Select "🔧 Fix: hardcoded-secret"
-   - The secret is replaced with `process.env.API_KEY`
-
-2. **Fix Missing Authorization**:
-   - Navigate to an unprotected route
-   - Apply the "🔧 Fix: missing-authorization" quick fix
-   - Authorization check is automatically added
-
-### Step 5: Verify Fixes
-
-1. After applying fixes, the extension automatically re-scans
-2. Fixed issues disappear from the Problems panel
-3. Remaining issues are still highlighted
-
-### Step 6: Learn More
-
-1. Click "ℹ️ Learn more about: [issue-type]" for any issue
-2. A detailed information panel opens
-3. Review security guidance and best practices
-
-## 📋 Security Rules
-
-### Hardcoded Secrets
-- Detects API keys, passwords, tokens
-- Suggests environment variable usage
-- Supports multiple languages and formats
-
-### Authorization Issues
-- Missing auth middleware in Express routes
-- Unprotected admin endpoints
-- Missing user authentication checks
-
-### Dependency Vulnerabilities
-- Outdated package versions
-- Known vulnerable dependencies  
-- Deprecated libraries
-
-### Injection Vulnerabilities
-- SQL injection patterns
-- Command injection risks
-- Path traversal attempts
-- XSS vulnerabilities
 
 ## ⚙️ Configuration
 
-### Extension Settings
+### Required Settings
+1. **Google Gemini API Key** (for AI features):
+   - Get a free API key from [Google AI Studio](https://aistudio.google.com/app/apikey)
+   - Set in VS Code: `Ctrl+,` → Search "securecode.geminiApiKey"
 
+### Optional Settings
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `securecode.semgrepPath` | `"semgrep"` | Path to Semgrep executable |
-| `securecode.enablePromptEnrichment` | `true` | Enable prompt enhancement |
-| `securecode.autoScanOnSave` | `true` | Auto-scan files on save |
+| `securecode.autoScanOnSave` | `true` | Automatically scan files on save |
+| `securecode.enablePromptEnrichment` | `true` | Enable hover security insights |
+| `securecode.enableAiRefactoring` | `true` | Enable AI-powered refactoring |
+| `securecode.semgrepPath` | `""` | Custom Semgrep executable path |
 
-### Custom Semgrep Rules
+## 🎯 Usage
 
-Add custom rules to the `semgrep-rules/` directory:
+### Basic Workflow
+1. **Open a JavaScript/TypeScript/Python/Java file**
+2. **Write code with potential security issues**:
+   ```javascript
+   const apiKey = "sk-1234567890abcdef";
+   const query = "SELECT * FROM users WHERE id = " + userId;
+   ```
+3. **Save the file** (`Ctrl+S`) - automatic scanning begins
+4. **See red squiggly underlines** on security issues
+5. **Right-click → Quick Fix** to see options:
+   - 🔧 **Fix:** Apply automatic security fix
+   - 🤖 **AI Refactor:** Get AI-powered improvement
+   - ℹ️ **Learn more:** View detailed security information
 
-```yaml
-rules:
-  - id: custom-rule
-    pattern: |
-      dangerous_function($ARG)
-    message: "Dangerous function usage detected"
-    languages:
-      - javascript
-    severity: WARNING
+### Hover for Security Context
+Hover over any line of code to see contextual security advice:
+- **Credentials**: Warnings about hardcoded secrets
+- **Database operations**: SQL injection prevention tips
+- **User input**: Validation and sanitization advice
+- **Network requests**: HTTPS and security best practices
+
+### Commands
+Access via `Ctrl+Shift+P`:
+- **SecureCode: Scan Current File** - Manual file scan
+- **SecureCode: Scan Workspace** - Scan entire workspace
+- **SecureCode: Show Metrics Dashboard** - View security analytics
+- **SecureCode: Export Metrics** - Export security reports
+
+## 🛡️ Security Rules
+
+The extension detects various security issues:
+
+| Category | Examples | Severity |
+|----------|----------|----------|
+| **Hardcoded Secrets** | API keys, passwords, tokens | High |
+| **SQL Injection** | Dynamic query construction | High |
+| **Cross-Site Scripting** | Unsafe HTML rendering | Medium |
+| **Path Traversal** | Unsafe file operations | Medium |
+| **Weak Cryptography** | MD5, weak random functions | Low |
+
+## 📊 Metrics Dashboard
+
+View comprehensive security metrics:
+- **Total scans performed**
+- **Issues found by category**
+- **Resolution rates**
+- **Scan performance statistics**
+- **Workspace security trends**
+
+## 🔧 Development
+
+### Project Structure
+```
+├── src/
+│   ├── extension.ts           # Main extension entry point
+│   ├── semgrepScanner.ts      # Security scanning engine
+│   ├── geminiRefactor.ts      # AI-powered refactoring
+│   ├── promptEnrichment.ts    # Hover security insights
+│   ├── securityDiagnostics.ts # VS Code diagnostics integration
+│   ├── securityCodeActionProvider.ts # Quick Fix provider
+│   └── metricsStorage.ts      # Analytics and metrics
+├── semgrep-rules/             # Custom security rules
+├── out/                       # Compiled JavaScript
+├── package.json              # Extension manifest
+└── tsconfig.json             # TypeScript configuration
 ```
 
-## 🐛 Troubleshooting
+### Build Commands
+```bash
+npm run compile          # Compile TypeScript
+npm run watch           # Watch mode for development
+npm run lint            # Run ESLint
+npm run test            # Run tests
+npm run package         # Create .vsix package
+```
 
-### Common Issues
+### Adding Custom Rules
+1. Create `.yml` files in `semgrep-rules/` directory
+2. Follow [Semgrep rule syntax](https://semgrep.dev/docs/writing-rules/overview/)
+3. Rules are automatically loaded on extension activation
 
-1. **"Semgrep not found" error**:
-   - Install Semgrep: `pip install semgrep`
-   - Verify installation: `semgrep --version`
-   - Check PATH configuration
+## 🚀 Demo Video Script (5 minutes)
 
-2. **No issues detected**:
-   - Ensure file is saved
-   - Check if language is supported
-   - Verify Semgrep rules are present
+### Step 1: Introduction (0:00-0:30)
+- Show VS Code with extension loaded
+- Demonstrate auto-activation when opening JS/TS files
 
-3. **Extension not activating**:
-   - Check VS Code version compatibility
-   - Reload window (Ctrl+Shift+P → "Developer: Reload Window")
+### Step 2: Prompt Enrichment (0:30-1:30)
+- Write code with security issues
+- Hover over lines to show security context
+- Demonstrate dynamic security insights
 
-### Debug Mode
+### Step 3: Auto-Scan on Save (1:30-2:30)
+- Save file to trigger automatic scanning
+- Show security issues highlighted with squiggles
+- Display Problems panel with detected issues
 
-1. Open Developer Tools (Help → Toggle Developer Tools)
-2. Check Console for error messages
-3. Enable verbose logging in settings
+### Step 4: Quick Fix Options (2:30-3:30)
+- Right-click on security issue
+- Show three options: Fix, AI Refactor, Learn More
+- Apply basic fix and show result
 
-### Performance Issues
+### Step 5: AI-Powered Refactoring (3:30-4:15)
+- Add more complex security issue
+- Use AI Refactor option
+- Show intelligent code improvement
 
-- Disable auto-scan on save for large files
-- Use single-file scanning instead of workspace scanning
-- Adjust Semgrep timeout settings
+### Step 6: Metrics Dashboard (4:15-5:00)
+- Open metrics dashboard
+- Show security analytics and trends
+- Demonstrate export functionality
 
 ## 🤝 Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests
-5. Submit a pull request
+1. **Fork the repository**
+2. **Create a feature branch**: `git checkout -b feature/amazing-feature`
+3. **Make your changes** and add tests
+4. **Run tests**: `npm run test`
+5. **Commit your changes**: `git commit -m 'Add amazing feature'`
+6. **Push to branch**: `git push origin feature/amazing-feature`
+7. **Open a Pull Request**
 
-### Adding New Rules
-
-1. Create a new YAML file in `semgrep-rules/`
-2. Define your security rules
-3. Test with sample vulnerable code
-4. Update documentation
+### Development Setup
+```bash
+git clone https://github.com/yashlokwani/CognitivTrust.git
+cd CognitivTrust
+npm install
+npm run compile
+```
 
 ## 📄 License
 
-MIT License - see LICENSE file for details
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## 🔗 Resources
+## 🙏 Acknowledgments
 
-- [Semgrep Documentation](https://semgrep.dev/docs/)
-- [VS Code Extension API](https://code.visualstudio.com/api)
-- [Security Best Practices](https://owasp.org/www-project-top-ten/)
-- [CWE Database](https://cwe.mitre.org/)
+- **[Semgrep](https://semgrep.dev/)** - Static analysis security scanner
+- **[Google Gemini](https://ai.google.dev/)** - AI-powered code improvements
+- **[VS Code Extension API](https://code.visualstudio.com/api)** - Extension development platform
 
 ## 📞 Support
 
-- Report issues on GitHub
-- Check documentation and FAQ
-- Join community discussions
+- **Issues**: [GitHub Issues](https://github.com/yashlokwani/CognitivTrust/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/yashlokwani/CognitivTrust/discussions)
+- **Documentation**: [VS Code Extension Guide](https://code.visualstudio.com/api)
+
+## 🚀 Roadmap
+
+- [ ] **Additional language support** (C#, Go, Rust)
+- [ ] **Custom rule editor** with GUI
+- [ ] **Team collaboration features**
+- [ ] **CI/CD integration** for automated security checks
+- [ ] **Advanced AI models** support (Claude, GPT-4)
+- [ ] **Security training modules** and interactive tutorials
 
 ---
 
-**Made with ❤️ for secure coding practices**
+**Made with ❤️ by [Yash Lokwani](https://github.com/yashlokwani)**

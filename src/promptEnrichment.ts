@@ -27,27 +27,35 @@ export class PromptEnrichment {
         const line = document.lineAt(position);
         const lineText = line.text.toLowerCase();
         
-        // Check if this line contains a prompt keyword
+        // Check if this line contains a prompt keyword (original functionality)
         const isPromptLine = this.promptKeywords.some(keyword => 
             lineText.includes(keyword.toLowerCase())
         );
         
-        if (!isPromptLine) {
-            return null;
+        if (isPromptLine) {
+            const enrichedPrompt = this.enrichPrompt(line.text);
+            if (enrichedPrompt) {
+                const markdown = new vscode.MarkdownString();
+                markdown.appendMarkdown('### 🔒 Security-Enhanced Prompt\n\n');
+                markdown.appendMarkdown(`**Original:** ${line.text.trim()}\n\n`);
+                markdown.appendMarkdown(`**Enhanced:** ${enrichedPrompt}\n\n`);
+                markdown.appendMarkdown('*Security hints have been automatically added to your prompt.*');
+                return new vscode.Hover(markdown);
+            }
         }
         
-        const enrichedPrompt = this.enrichPrompt(line.text);
-        if (!enrichedPrompt) {
-            return null;
+        // NEW: Provide security context for any code line
+        const securityContext = this.getSecurityContextForCode(line.text);
+        if (securityContext) {
+            const markdown = new vscode.MarkdownString();
+            markdown.appendMarkdown('### 🛡️ Security Context\n\n');
+            markdown.appendMarkdown(`**Code:** \`${line.text.trim()}\`\n\n`);
+            markdown.appendMarkdown(`**Security Insights:**\n${securityContext}\n\n`);
+            markdown.appendMarkdown('*🔒 SecureCode Assistant - Security guidance for your code*');
+            return new vscode.Hover(markdown);
         }
         
-        const markdown = new vscode.MarkdownString();
-        markdown.appendMarkdown('### 🔒 Security-Enhanced Prompt\n\n');
-        markdown.appendMarkdown(`**Original:** ${line.text.trim()}\n\n`);
-        markdown.appendMarkdown(`**Enhanced:** ${enrichedPrompt}\n\n`);
-        markdown.appendMarkdown('*Security hints have been automatically added to your prompt.*');
-        
-        return new vscode.Hover(markdown);
+        return null;
     }
     
     onTextChange(event: vscode.TextDocumentChangeEvent): void {
@@ -147,7 +155,78 @@ export class PromptEnrichment {
         
         return hints;
     }
-    
+
+    private getSecurityContextForCode(code: string): string | null {
+        const lowerCode = code.toLowerCase().trim();
+        const securityInsights: string[] = [];
+        
+        // Skip empty lines, comments, and very short lines
+        if (!lowerCode || lowerCode.length < 3 || lowerCode.startsWith('//') || 
+            lowerCode.startsWith('/*') || lowerCode.startsWith('#') || lowerCode.startsWith('*')) {
+            return null;
+        }
+        
+        // Hardcoded secrets/credentials
+        if (lowerCode.includes('password') || lowerCode.includes('secret') || 
+            lowerCode.includes('apikey') || lowerCode.includes('api_key') ||
+            lowerCode.includes('token') || lowerCode.includes('key')) {
+            securityInsights.push('⚠️ **Potential credential detected** - Use environment variables instead of hardcoding');
+        }
+        
+        // Database operations
+        if (lowerCode.includes('select') || lowerCode.includes('insert') || 
+            lowerCode.includes('update') || lowerCode.includes('delete') ||
+            lowerCode.includes('query') || lowerCode.includes('sql')) {
+            securityInsights.push('🗄️ **Database operation** - Use parameterized queries to prevent SQL injection');
+        }
+        
+        // User input handling
+        if (lowerCode.includes('input') || lowerCode.includes('req.body') || 
+            lowerCode.includes('request') || lowerCode.includes('params') ||
+            lowerCode.includes('form') || lowerCode.includes('.value')) {
+            securityInsights.push('🔍 **User input detected** - Always validate and sanitize user data');
+        }
+        
+        // File operations
+        if (lowerCode.includes('file') || lowerCode.includes('fs.') || 
+            lowerCode.includes('readfile') || lowerCode.includes('writefile') ||
+            lowerCode.includes('upload') || lowerCode.includes('path')) {
+            securityInsights.push('📁 **File operation** - Validate file paths and restrict access to prevent directory traversal');
+        }
+        
+        // Network requests
+        if (lowerCode.includes('fetch') || lowerCode.includes('axios') || 
+            lowerCode.includes('http') || lowerCode.includes('https') ||
+            lowerCode.includes('request') || lowerCode.includes('ajax')) {
+            securityInsights.push('🌐 **Network request** - Validate URLs and use HTTPS for sensitive data');
+        }
+        
+        // Authentication/session
+        if (lowerCode.includes('login') || lowerCode.includes('auth') || 
+            lowerCode.includes('session') || lowerCode.includes('cookie') ||
+            lowerCode.includes('jwt') || lowerCode.includes('bearer')) {
+            securityInsights.push('🔐 **Authentication code** - Implement secure session management and proper token handling');
+        }
+        
+        // Evaluation/execution
+        if (lowerCode.includes('eval') || lowerCode.includes('exec') || 
+            lowerCode.includes('system') || lowerCode.includes('shell')) {
+            securityInsights.push('⚡ **Code execution** - Avoid eval() and validate any dynamic code execution');
+        }
+        
+        // CORS/Headers
+        if (lowerCode.includes('cors') || lowerCode.includes('origin') || 
+            lowerCode.includes('header') || lowerCode.includes('access-control')) {
+            securityInsights.push('🔗 **CORS/Headers** - Configure proper CORS policy and security headers');
+        }
+        
+        if (securityInsights.length === 0) {
+            return null;
+        }
+        
+        return securityInsights.join('\n\n');
+    }
+
     private showPromptEnrichmentInfo(): void {
         const panel = vscode.window.createWebviewPanel(
             'secureCodePromptInfo',
