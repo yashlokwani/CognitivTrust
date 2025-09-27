@@ -1,14 +1,20 @@
 import * as vscode from 'vscode';
 import { SemgrepScanner, SemgrepResult } from './semgrepScanner';
 import { SecurityDiagnostics } from './securityDiagnostics';
+import { GeminiCodeRefactor } from './geminiRefactor';
+import { MetricsStorage } from './metricsStorage';
 
 export class SecurityCodeActionProvider implements vscode.CodeActionProvider {
     private scanner: SemgrepScanner;
     private diagnostics: SecurityDiagnostics;
+    private geminiRefactor: GeminiCodeRefactor;
+    private metricsStorage: MetricsStorage;
     
-    constructor(scanner: SemgrepScanner, diagnostics: SecurityDiagnostics) {
+    constructor(scanner: SemgrepScanner, diagnostics: SecurityDiagnostics, metricsStorage: MetricsStorage) {
         this.scanner = scanner;
         this.diagnostics = diagnostics;
+        this.geminiRefactor = new GeminiCodeRefactor();
+        this.metricsStorage = metricsStorage;
     }
     
     async provideCodeActions(
@@ -36,6 +42,15 @@ export class SecurityCodeActionProvider implements vscode.CodeActionProvider {
                 const fixAction = this.createFixAction(document, diagnostic, semgrepResult, fixSuggestion);
                 if (fixAction) {
                     codeActions.push(fixAction);
+                }
+            }
+            
+            // Create AI refactoring action if available
+            const config = vscode.workspace.getConfiguration('securecode');
+            if (config.get('enableAiRefactoring')) {
+                const aiAction = this.createAiRefactorAction(document, diagnostic, semgrepResult);
+                if (aiAction) {
+                    codeActions.push(aiAction);
                 }
             }
             
@@ -171,6 +186,26 @@ export class SecurityCodeActionProvider implements vscode.CodeActionProvider {
         }
     }
 
+    private createAiRefactorAction(
+        document: vscode.TextDocument,
+        diagnostic: vscode.Diagnostic,
+        result: SemgrepResult
+    ): vscode.CodeAction | null {
+        const action = new vscode.CodeAction(
+            `🤖 AI Refactor: ${result.check_id}`,
+            vscode.CodeActionKind.Refactor
+        );
+        
+        action.diagnostics = [diagnostic];
+        action.command = {
+            command: 'securecode.aiRefactor',
+            title: 'AI-Powered Refactoring',
+            arguments: [document.uri, diagnostic.range, result]
+        };
+        
+        return action;
+    }
+
     private createInfoAction(result: SemgrepResult): vscode.CodeAction {
         const action = new vscode.CodeAction(
             `ℹ️ Learn more about: ${result.check_id}`,
@@ -188,7 +223,7 @@ export class SecurityCodeActionProvider implements vscode.CodeActionProvider {
 }
 
 // Register the rescan command
-export function registerRescanCommand(context: vscode.ExtensionContext, scanner: SemgrepScanner, diagnostics: SecurityDiagnostics) {
+export function registerRescanCommand(context: vscode.ExtensionContext, scanner: SemgrepScanner, diagnostics: SecurityDiagnostics, metricsStorage: MetricsStorage) {
     const rescanCommand = vscode.commands.registerCommand('securecode.rescanAfterFix', async (documentUri: vscode.Uri) => {
         try {
             const document = await vscode.workspace.openTextDocument(documentUri);
