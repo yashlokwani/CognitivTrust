@@ -19,19 +19,63 @@ export class GeminiCodeRefactor {
         this.initializeGemini();
     }
 
+    public async reinitialize(): Promise<void> {
+        await this.initializeGemini();
+    }
+
     private async initializeGemini(): Promise<void> {
         try {
             const config = vscode.workspace.getConfiguration('securecode');
             const apiKey = config.get<string>('geminiApiKey');
             
             if (!apiKey || apiKey.trim() === '') {
-                console.log('Gemini API key not configured');
+                console.log('❌ Gemini API key not configured');
                 return;
             }
+            
+            console.log('🔑 Gemini API key found, length:', apiKey.length);
+            console.log('🔑 API key starts with:', apiKey.substring(0, 8) + '...');
 
+            // Try different API configurations
             this.genAI = new GoogleGenerativeAI(apiKey);
-            this.model = this.genAI.getGenerativeModel({ model: "gemini-pro" });
-            console.log('Gemini AI initialized successfully');
+            console.log('🏗️ GoogleGenerativeAI instance created');
+            
+            // List available models first to see what's actually available
+            await this.listAvailableModels();
+            
+            // Try different model name formats
+            const modelNames = [
+                "models/gemini-1.5-flash-latest",
+                "models/gemini-1.5-pro-latest",
+                "models/gemini-1.5-flash-001",
+                "models/gemini-1.5-pro-001",
+                "models/gemini-pro-latest",
+                "gemini-1.5-flash-latest",
+                "gemini-1.5-pro-latest"
+            ];
+            
+            for (const modelName of modelNames) {
+                try {
+                    console.log(`🔍 Trying model: ${modelName}`);
+                    this.model = this.genAI.getGenerativeModel({ model: modelName });
+                    
+                    // Test the model with a very simple request
+                    console.log(`📡 Testing model ${modelName} with simple request...`);
+                    const testResult = await this.model.generateContent("Say 'OK'");
+                    const response = await testResult.response;
+                    const text = response.text();
+                    console.log(`✅ Model ${modelName} responded: "${text}"`);
+                    console.log(`🎉 Successfully initialized Gemini AI with model: ${modelName}`);
+                    break;
+                } catch (modelError: any) {
+                    console.log(`❌ Model ${modelName} failed:`, modelError.message || modelError);
+                    this.model = null;
+                }
+            }
+            
+            if (!this.model) {
+                console.error('❌ All Gemini models failed to initialize');
+            }
         } catch (error) {
             console.error('Failed to initialize Gemini AI:', error);
         }
@@ -41,6 +85,47 @@ export class GeminiCodeRefactor {
         const config = vscode.workspace.getConfiguration('securecode');
         const apiKey = config.get<string>('geminiApiKey');
         return !!(apiKey && apiKey.trim() !== '' && this.model);
+    }
+
+    async testApiKey(): Promise<boolean> {
+        if (!this.genAI) {
+            console.log('❌ Gemini AI not initialized');
+            return false;
+        }
+        
+        try {
+            console.log('🧪 Testing API key with basic model...');
+            // Try to list available models first
+            await this.listAvailableModels();
+            
+            // Try the simplest possible model and request
+            const testModel = this.genAI.getGenerativeModel({ model: "models/gemini-1.5-flash-latest" });
+            const result = await testModel.generateContent("Test");
+            console.log('✅ API key test successful');
+            return true;
+        } catch (error: any) {
+            console.log('❌ API key test failed:', error.message || error);
+            return false;
+        }
+    }
+
+    async listAvailableModels(): Promise<void> {
+        if (!this.genAI) {
+            console.log('❌ Gemini AI not initialized');
+            return;
+        }
+        
+        try {
+            console.log('📋 Attempting to list available models...');
+            // Note: This may not be available in the client library
+            // But the API supports it according to the error message
+            const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + 
+                vscode.workspace.getConfiguration('securecode').get<string>('geminiApiKey'));
+            const data = await response.json();
+            console.log('📋 Available models:', data);
+        } catch (error: any) {
+            console.log('❌ Could not list models:', error.message || error);
+        }
     }
 
     async refactorCode(

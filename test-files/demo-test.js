@@ -1,6 +1,8 @@
 // Test file for AI refactoring demo
 // prompt: Create a user login system with authentication and data retrieval
 
+//prompt: Refactor the code to fix security issues and improve best practices
+
 const express = require('express');
 const app = express();
 
@@ -14,9 +16,21 @@ const DB_PASSWORD = "super_secret_password_123";
 const mysql = require('mysql2');
 const connection = mysql.createConnection({
     host: 'localhost',
-    user: 'root',
+    _user: 'root',
+    get user() {
+        return this._user;
+    },
+    set user(value) {
+        this._user = value;
+    },
     password: DB_PASSWORD,
-    database: 'userdb'
+    _database: 'userdb',
+    get database() {
+        return this._database;
+    },
+    set database(value) {
+        this._database = value;
+    },
 });
 
 // ⚠️ SECURITY ISSUE: Missing authorization middleware

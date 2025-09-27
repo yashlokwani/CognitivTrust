@@ -122,6 +122,15 @@ export function activate(context: vscode.ExtensionContext) {
             promptEnrichment.onTextChange(event);
         }
     });
+
+    // Monitor configuration changes to re-initialize Gemini
+    const onConfigChangeDisposable = vscode.workspace.onDidChangeConfiguration(async (event) => {
+        if (event.affectsConfiguration('securecode.geminiApiKey')) {
+            console.log('🔄 Gemini API key configuration changed, re-initializing...');
+            await geminiRefactor.reinitialize();
+            console.log('✅ Gemini re-initialization complete');
+        }
+    });
     
     // Register rescan command
     registerRescanCommand(context, scanner, diagnostics, metricsStorage);
@@ -137,6 +146,7 @@ export function activate(context: vscode.ExtensionContext) {
         hoverProviderDisposable,
         onSaveDisposable,
         onTextChangeDisposable,
+        onConfigChangeDisposable,
         diagnostics
     );
 }
